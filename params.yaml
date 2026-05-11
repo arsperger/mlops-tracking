@@ -1,0 +1,33 @@
+common:
+  image_size: 224
+  num_workers: 4
+  s3_bucket: models
+
+train_v1:
+  train_csv: ai-vs-human-generated-dataset-hw/Train_1/train.csv
+  train_root: ai-vs-human-generated-dataset-hw/Train_1
+  test_csv: ai-vs-human-generated-dataset-hw/Test_1/test.csv
+  test_root: ai-vs-human-generated-dataset-hw/Test_1
+  batch_size: 32
+  lr: 0.001
+  scheduler_step_size: 5
+  scheduler_gamma: 0.1
+  num_epochs: 3
+  checkpoint: models/resnet18_v1.pt
+  metrics_path: metrics/v1.json
+  s3_key: resnet18/v1/resnet18_v1.pt
+
+finetune_v2:
+  train_csv: ai-vs-human-generated-dataset-hw/Train_2/train.csv
+  train_root: ai-vs-human-generated-dataset-hw/Train_2
+  test_csv: ai-vs-human-generated-dataset-hw/Test_2/test.csv
+  test_root: ai-vs-human-generated-dataset-hw/Test_2
+  batch_size: 32
+  lr: 0.0001
+  scheduler_step_size: 5
+  scheduler_gamma: 0.1
+  num_epochs: 3
+  base_checkpoint_local: models/_pulled/resnet18_v1.pt
+  checkpoint: models/resnet18_v2.pt
+  metrics_path: metrics/v2.json
+  s3_key: resnet18/v2/resnet18_v2.pt

@@ -1,0 +1,40 @@
+stages:
+  train_v1:
+    cmd: python -m src.train
+    deps:
+      - src/train.py
+      - src/data.py
+      - src/model.py
+      - src/engine.py
+      - src/s3_utils.py
+      - ai-vs-human-generated-dataset-hw/Train_1
+      - ai-vs-human-generated-dataset-hw/Test_1
+    params:
+      - common
+      - train_v1
+    outs:
+      - models/resnet18_v1.pt
+    metrics:
+      - metrics/v1.json:
+          cache: false
+
+  finetune_v2:
+    cmd: python -m src.finetune
+    deps:
+      - src/finetune.py
+      - src/data.py
+      - src/model.py
+      - src/engine.py
+      - src/s3_utils.py
+      - models/resnet18_v1.pt
+      - ai-vs-human-generated-dataset-hw/Train_2
+      - ai-vs-human-generated-dataset-hw/Test_2
+    params:
+      - common
+      - train_v1.s3_key
+      - finetune_v2
+    outs:
+      - models/resnet18_v2.pt
+    metrics:
+      - metrics/v2.json:
+          cache: false

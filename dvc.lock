@@ -1,0 +1,130 @@
+schema: '2.0'
+stages:
+  train_v1:
+    cmd: python -m src.train
+    deps:
+    - path: ai-vs-human-generated-dataset-hw/Test_1
+      hash: md5
+      md5: 62c3780e5c19bc53638a42e202acda77.dir
+      size: 229951307
+      nfiles: 3998
+    - path: ai-vs-human-generated-dataset-hw/Train_1
+      hash: md5
+      md5: be4fba47d09ac1e4ff93610c7ce22370.dir
+      size: 577186450
+      nfiles: 9994
+    - path: src/data.py
+      hash: md5
+      md5: b9e7101118ee5b930337ab399e850d9d
+      size: 2738
+    - path: src/engine.py
+      hash: md5
+      md5: a2a9dcc3410ff36a56718d7385c8dea0
+      size: 2245
+    - path: src/model.py
+      hash: md5
+      md5: 94f241b13b562ebaa615ee49d6ecc3cd
+      size: 976
+    - path: src/s3_utils.py
+      hash: md5
+      md5: 2bd32abd843f8ce86bf9da2e4510648c
+      size: 1568
+    - path: src/train.py
+      hash: md5
+      md5: be25f19ebd5c660e870f01d3e777ef85
+      size: 3611
+    params:
+      params.yaml:
+        common:
+          image_size: 224
+          num_workers: 4
+          s3_bucket: models
+        train_v1:
+          train_csv: ai-vs-human-generated-dataset-hw/Train_1/train.csv
+          train_root: ai-vs-human-generated-dataset-hw/Train_1
+          test_csv: ai-vs-human-generated-dataset-hw/Test_1/test.csv
+          test_root: ai-vs-human-generated-dataset-hw/Test_1
+          batch_size: 32
+          lr: 0.001
+          scheduler_step_size: 5
+          scheduler_gamma: 0.1
+          num_epochs: 3
+          checkpoint: models/resnet18_v1.pt
+          metrics_path: metrics/v1.json
+          s3_key: resnet18/v1/resnet18_v1.pt
+    outs:
+    - path: metrics/v1.json
+      hash: md5
+      md5: 262d2aead2b656a9d39e0a3d261f37bd
+      size: 1356
+    - path: models/resnet18_v1.pt
+      hash: md5
+      md5: 7fcb958e9be8737e81a9ff829f67b9c1
+      size: 44789131
+  finetune_v2:
+    cmd: python -m src.finetune
+    deps:
+    - path: ai-vs-human-generated-dataset-hw/Test_2
+      hash: md5
+      md5: be5492c21e2dec84056e1599a807ccd1.dir
+      size: 114391042
+      nfiles: 2001
+    - path: ai-vs-human-generated-dataset-hw/Train_2
+      hash: md5
+      md5: cd8edb58d893e35241fdf8fbf6049229.dir
+      size: 229344118
+      nfiles: 3998
+    - path: models/resnet18_v1.pt
+      hash: md5
+      md5: 7fcb958e9be8737e81a9ff829f67b9c1
+      size: 44789131
+    - path: src/data.py
+      hash: md5
+      md5: b9e7101118ee5b930337ab399e850d9d
+      size: 2738
+    - path: src/engine.py
+      hash: md5
+      md5: a2a9dcc3410ff36a56718d7385c8dea0
+      size: 2245
+    - path: src/finetune.py
+      hash: md5
+      md5: 91afda5ed165f077f47f6814dbeb35e5
+      size: 4037
+    - path: src/model.py
+      hash: md5
+      md5: 94f241b13b562ebaa615ee49d6ecc3cd
+      size: 976
+    - path: src/s3_utils.py
+      hash: md5
+      md5: 2bd32abd843f8ce86bf9da2e4510648c
+      size: 1568
+    params:
+      params.yaml:
+        common:
+          image_size: 224
+          num_workers: 4
+          s3_bucket: models
+        finetune_v2:
+          train_csv: ai-vs-human-generated-dataset-hw/Train_2/train.csv
+          train_root: ai-vs-human-generated-dataset-hw/Train_2
+          test_csv: ai-vs-human-generated-dataset-hw/Test_2/test.csv
+          test_root: ai-vs-human-generated-dataset-hw/Test_2
+          batch_size: 32
+          lr: 0.0001
+          scheduler_step_size: 5
+          scheduler_gamma: 0.1
+          num_epochs: 3
+          base_checkpoint_local: models/_pulled/resnet18_v1.pt
+          checkpoint: models/resnet18_v2.pt
+          metrics_path: metrics/v2.json
+          s3_key: resnet18/v2/resnet18_v2.pt
+        train_v1.s3_key: resnet18/v1/resnet18_v1.pt
+    outs:
+    - path: metrics/v2.json
+      hash: md5
+      md5: 4ad0c6241aaf1d87af5f3b6673357c16
+      size: 1307
+    - path: models/resnet18_v2.pt
+      hash: md5
+      md5: 6728e83e85227468d3580a361a698ab2
+      size: 44789259
